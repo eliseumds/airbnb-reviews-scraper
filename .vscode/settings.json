@@ -1,0 +1,45 @@
+{
+    "files.exclude": {
+      "output/**": true
+    },
+    "files.watcherExclude": {
+      "output/**": true
+    },
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false,
+    "editor.linkedEditing": true,
+    "javascript.validate.enable": false,
+    "[javascript]": {
+      "editor.formatOnSave": false,
+      "editor.defaultFormatter": "biomejs.biome"
+    },
+    "[typescript]": {
+      "editor.formatOnSave": true,
+      "editor.defaultFormatter": "biomejs.biome"
+    },
+    "[typescriptreact]": {
+      "editor.formatOnSave": true,
+      "editor.defaultFormatter": "biomejs.biome"
+    },
+    "[javascriptreact]": {
+      "editor.formatOnSave": false,
+      "editor.defaultFormatter": "biomejs.biome"
+    },
+    "[json]": {
+      "editor.formatOnSave": true,
+      "editor.defaultFormatter": "vscode.json-language-features"
+    },
+    "editor.codeActionsOnSave": {
+      "source.sortImports": "never",
+      "source.organizeImports": "never",
+      "source.removeUnusedImports": "never",
+      "source.fixAll.ts": "never",
+      "source.fixAll.biome": "always"
+    },
+    "editor.rulers": [80, 120],
+    "editor.gotoLocation.multipleDefinitions": "goto",
+    "editor.gotoLocation.multipleTypeDefinitions": "goto",
+    "editor.pasteAs.enabled": false
+  }
+  

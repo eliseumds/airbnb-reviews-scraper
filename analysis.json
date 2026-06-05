@@ -1,0 +1,165 @@
+{
+  "analyzedAt": "2026-05-30T14:20:25.836Z",
+  "reviewCount": 222,
+  "overallSummary": "This highly-rated studio apartment is praised for its exceptional cleanliness, modern decor, and functionality, making it a favorite for both short and long-term stays in São Paulo. Guests consistently highlight the host's proactive communication and the property's central location near Avenida Paulista and Liberdade. While the area is busy, recent upgrades like noise-reducing windows have significantly improved the guest experience.",
+  "topics": [
+    {
+      "topic": "Noise",
+      "sentiment": "mixed",
+      "score": 4,
+      "mentionCount": 20,
+      "summary": "While the central location naturally brings street noise, the host has installed double-glazed acoustic windows which most guests say effectively block out the surrounding traffic.",
+      "quotes": [
+        "It is super quiet due to the double glazing, despite being in a very busy area of SP.",
+        "There's the noise from the avenue that was sometimes bothersome, but I highly recommend it.",
+        "The acoustic windows and doors work very well, so that the environment becomes very quiet."
+      ]
+    },
+    {
+      "topic": "Cleanliness",
+      "sentiment": "positive",
+      "score": 5,
+      "mentionCount": 38,
+      "summary": "Cleanliness is a standout feature, with numerous guests describing the unit as 'spotless', 'impeccable', and 'smelling fresh' upon arrival.",
+      "quotes": [
+        "Clean and organized apto, great location.",
+        "The cleanliness was impeccable, good quality and very smelling bed and bath linens.",
+        "The apartment was impecabbly clean and organized."
+      ]
+    },
+    {
+      "topic": "Location",
+      "sentiment": "positive",
+      "score": 5,
+      "mentionCount": 55,
+      "summary": "The apartment is ideally located for exploring São Paulo, within walking distance of the subway, Avenida Paulista, and the Liberdade neighborhood.",
+      "quotes": [
+        "Excellent location! Very close to everything and easy to access.",
+        "The location is simply amazing: on the same block there is a convenience store, as well as a market.",
+        "A few minutes walk from São Joaquim subway station."
+      ]
+    },
+    {
+      "topic": "Garage",
+      "sentiment": "positive",
+      "score": 4,
+      "mentionCount": 6,
+      "summary": "The building includes a secure garage that can accommodate large cars, though like most urban parking, spaces can be tight.",
+      "quotes": [
+        "The garage is also great and can accommodate large cars.",
+        "The parking space is large and super practical.",
+        "The parking spaces are tight but that is the standard in São Paulo."
+      ]
+    },
+    {
+      "topic": "Workspace",
+      "sentiment": "positive",
+      "score": 5,
+      "mentionCount": 4,
+      "summary": "The unit provides a dedicated workspace and reliable, high-speed WiFi suitable for remote work and live streaming.",
+      "quotes": [
+        "The Internet worked very well, and never had an issue doing some office work.",
+        "Stable and fast internet (I did live streams during my stay and had zero problems).",
+        "A workspace, and prompt communication with the host."
+      ]
+    },
+    {
+      "topic": "Shower",
+      "sentiment": "positive",
+      "score": 5,
+      "mentionCount": 11,
+      "summary": "The shower is frequently described as powerful, hot, and of high quality, providing a great experience for guests.",
+      "quotes": [
+        "Mattress and shower are great.",
+        "Strong shower, hot water, great shower.",
+        "The only issue was that we had to leave the shower running for a few minutes for the water to warm up."
+      ]
+    },
+    {
+      "topic": "Bed",
+      "sentiment": "positive",
+      "score": 5,
+      "mentionCount": 14,
+      "summary": "Guests consistently report high satisfaction with the bed comfort and the quality of the linens provided.",
+      "quotes": [
+        "Bed is tall and very comfortable.",
+        "The bed and bath linens were super comfortable.",
+        "High-quality bedding and bath linens."
+      ]
+    },
+    {
+      "topic": "Host",
+      "sentiment": "positive",
+      "score": 5,
+      "mentionCount": 42,
+      "summary": "Liliane is highly regarded as a 'Superhost' who is extremely responsive, helpful, and attentive to guest needs.",
+      "quotes": [
+        "Liliane always responded quickly to everything I needed.",
+        "Liliane was a very communicative host and I really enjoyed my stay!",
+        "Communication with Liliane was also very fast."
+      ]
+    },
+    {
+      "topic": "Kitchen",
+      "sentiment": "positive",
+      "score": 5,
+      "mentionCount": 10,
+      "summary": "The kitchen is well-equipped with modern appliances, coffee makers, and a water filter, allowing for full meal preparation.",
+      "quotes": [
+        "Water filter in the kitchen (so great to have!).",
+        "Kitchen has everything that is normally needed for cooking.",
+        "Well-equipped in terms of appliances."
+      ]
+    }
+  ],
+  "worstAspects": [
+    {
+      "aspect": "External Street Noise",
+      "severity": "moderate",
+      "mentionCount": 8,
+      "summary": "Before the installation of acoustic windows, noise was a significant issue for some; it remains a minor nuisance for light sleepers during construction or peak traffic.",
+      "quotes": [
+        "The noise is an inconvenience.",
+        "The noise is a price that is paid for being close to everything in SP, it bothered a little.",
+        "Outside noise... is a bit annoying for those who want to sleep in."
+      ]
+    },
+    {
+      "aspect": "Security Registration Process",
+      "severity": "minor",
+      "mentionCount": 2,
+      "summary": "Some guests found the lack of facial recognition for short-term visitors slightly inconvenient as it requires staff assistance for entry at late hours.",
+      "quotes": [
+        "The only problem is not being able to register facial recognition and depend on the doormen.",
+        "Check-in is a little complex as it is a condominium."
+      ]
+    },
+    {
+      "aspect": "Air Conditioning Strength",
+      "severity": "minor",
+      "mentionCount": 1,
+      "summary": "One guest noted the air conditioning unit might struggle to fully cool the room during extreme heat.",
+      "quotes": [
+        "Air conditioning that looks like it is not strong enough to freeze the room."
+      ]
+    },
+    {
+      "aspect": "Slow Smart TV",
+      "severity": "minor",
+      "mentionCount": 1,
+      "summary": "The smart TV interface was reported to be slow when navigating streaming apps.",
+      "quotes": [
+        "I found the smart tv a little slow in accessing netflix, globoplay, etc."
+      ]
+    },
+    {
+      "aspect": "Shower Water Delay",
+      "severity": "minor",
+      "mentionCount": 1,
+      "summary": "A guest mentioned needing to wait a few minutes for the water to reach a warm temperature.",
+      "quotes": [
+        "We had to leave the shower running for a few minutes for the water to warm up."
+      ]
+    }
+  ]
+}
