@@ -5,11 +5,19 @@ export interface Review {
   rating: number;
 }
 
+export interface ListingAmenity {
+  title: string;
+  available: boolean;
+  group: string | null;
+}
+
 export interface ListingMeta {
   roomId: string;
   listingUrl: string;
   featuredImageUrl: string | null;
   title: string | null;
+  description: string | null;
+  amenities: ListingAmenity[];
 }
 
 export interface QuoteRef {
@@ -297,6 +305,8 @@ export function buildReportHtml(
           listingUrl: `https://www.airbnb.com.au/rooms/${listingLabel}`,
           featuredImageUrl: null,
           title: null,
+          description: null,
+          amenities: [],
         }
       : null);
   const sortedReviews = reviews

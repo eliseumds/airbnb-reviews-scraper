@@ -418,6 +418,8 @@ async function loadListingMeta(roomId: string): Promise<ListingMeta> {
     listingUrl: listingUrl(roomId),
     featuredImageUrl: null,
     title: null,
+    description: null,
+    amenities: [],
   };
 }
 
@@ -477,7 +479,24 @@ async function loadStoredListings(filterRoomIds: string[] = []): Promise<StoredL
   return listings;
 }
 
-async function analyzeReviews(reviews: Review[], roomId: string, provider: LlmProvider): Promise<ReviewsAnalysis> {
+function listingPromptContext(meta: ListingMeta | null | undefined) {
+  return {
+    title: meta?.title ?? null,
+    description: meta?.description ?? null,
+    amenities: (meta?.amenities ?? []).map((amenity) => ({
+      title: amenity.title,
+      available: amenity.available,
+      group: amenity.group,
+    })),
+  };
+}
+
+async function analyzeReviews(
+  reviews: Review[],
+  roomId: string,
+  provider: LlmProvider,
+  meta: ListingMeta,
+): Promise<ReviewsAnalysis> {
   console.log(`🧠 Analyzing ${reviews.length} reviews for ${roomId} with ${modelLabel(provider)}...`);
 
   const compactReviews = reviews.map((review, index) => ({
@@ -498,6 +517,8 @@ async function analyzeReviews(reviews: Review[], roomId: string, provider: LlmPr
 Rules:
 - Always include these topics first, in this order: ${SEED_TOPICS.join(', ')}.
 - Add any other relevant topics you find (e.g. Host, Check-in, WiFi, Kitchen, Balcony, View, Building staff, Value).
+- Use the provided listing description and amenities as ground truth for what the host advertises. Cross-check guest feedback against these claims (e.g. amenities guests expected but found lacking, or positives not mentioned in the listing).
+- Alert prominently when important essentials are missing, insufficient, worn, dirty, or unreliable. High-priority items include: bed linens, pillows, towels (bath and hand), toilet paper, soap/shampoo, heating/AC, hot water, WiFi, kitchen basics (cookware, dishes), iron, hangers, and trash bags. Flag if guests report any of these missing or if the listing omits an essential you'd normally expect for this type of stay. Put confirmed issues in worstAspects (moderate or significant) and call them out in overallSummary.
 - Beach equipment is not important.
 - Extra points to apartments in high floors.
 - score reflects guest satisfaction for that topic (5 = excellent, 1 = poor). Use null when sentiment is not_mentioned.
@@ -509,7 +530,10 @@ Rules:
       },
       {
         role: 'user',
-        content: JSON.stringify(compactReviews),
+        content: JSON.stringify({
+          listing: listingPromptContext(meta),
+          reviews: compactReviews,
+        }),
       },
     ],
     ANALYSIS_RESPONSE_SCHEMA,
@@ -536,8 +560,9 @@ async function compareStoredListings(filterRoomIds: string[] = [], provider: Llm
 
   console.log(`🔀 Comparing ${listings.length} listings with ${modelLabel(provider)}...`);
 
-  const payload = listings.map(({ roomId, analysis, reviews }) => ({
+  const payload = listings.map(({ roomId, analysis, reviews, meta }) => ({
     roomId,
+    listing: listingPromptContext(meta),
     reviewCount: analysis.reviewCount,
     overallSummary: analysis.overallSummary,
     averageRating:
@@ -566,6 +591,8 @@ async function compareStoredListings(filterRoomIds: string[] = [], provider: Llm
         role: 'system',
         content: `You compare multiple Airbnb listings based on their pre-computed review analyses.
 Rank the listings from best to worst for a discerning guest who cares about both strengths and hidden downsides.
+Use each listing's description and amenities alongside the review analysis to judge fit and whether guest experience matches what is advertised.
+Call out any listing where guests report missing essentials (towels, pillows, linens, toilet paper, soap, hot water, WiFi, kitchen basics, etc.) or where advertised amenities don't match reality.
 Compare shared topics across listings using the provided scores and mention counts.
 Highlight trade-offs (e.g. one listing is quieter but farther from the beach).
 roomId values in the output must exactly match the input roomId values.
@@ -618,7 +645,7 @@ async function processRoom(roomId: string, args: CliArgs): Promise<void> {
     console.log(`🖼️ Meta stored in ${metaPath(roomId)}`);
   }
 
-  const analysis = await analyzeReviews(reviews, roomId, args.provider);
+  const analysis = await analyzeReviews(reviews, roomId, args.provider, meta);
   await Bun.write(analysisPath(roomId), JSON.stringify(analysis, null, 2));
   console.log(`📊 Analysis stored in ${analysisPath(roomId)}`);
 

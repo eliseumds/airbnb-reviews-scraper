@@ -1,4 +1,4 @@
-import type { ListingMeta, Review } from './generate-report';
+import type { ListingAmenity, ListingMeta, Review } from './generate-report';
 import { listingUrl, OUTPUT_DIR } from './paths';
 
 // Airbnb's public PDP reviews endpoint. The persisted-query hash and the API key
@@ -78,19 +78,6 @@ function extractApiKey(html: string): string | null {
   return regexMatch?.[1] ?? null;
 }
 
-function extractMeta(html: string, roomId: string): ListingMeta {
-  const title = html.match(/<meta property="og:title" content="([^"]*)"/i)?.[1] ?? null;
-  const featuredImageUrl =
-    html.match(/<meta property="og:image" content="([^"]*)"/i)?.[1] ?? null;
-
-  return {
-    roomId,
-    listingUrl: listingUrl(roomId),
-    featuredImageUrl: featuredImageUrl ? decodeHtmlEntities(featuredImageUrl) : null,
-    title: title ? decodeHtmlEntities(title) : null,
-  };
-}
-
 function decodeHtmlEntities(value: string): string {
   return value
     .replace(/&amp;/g, '&')
@@ -99,6 +86,143 @@ function decodeHtmlEntities(value: string): string {
     .replace(/&quot;/g, '"')
     .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
     .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
+}
+
+interface AmenityItemsGroup {
+  title?: string | null;
+  amenities?: Array<{ title?: string; available?: boolean }>;
+}
+
+function extractJsonValue(html: string, key: string): string | null {
+  const marker = `"${key}":`;
+  const valueStart = html.indexOf(marker);
+  if (valueStart < 0) return null;
+
+  const start = valueStart + marker.length;
+  const opener = html[start];
+  if (opener !== '{' && opener !== '[') return null;
+
+  const closer = opener === '{' ? '}' : ']';
+  let depth = 0;
+  let inString = false;
+  let isEscaped = false;
+
+  for (let index = start; index < html.length; index++) {
+    const char = html[index];
+    if (inString) {
+      if (isEscaped) {
+        isEscaped = false;
+      } else if (char === '\\') {
+        isEscaped = true;
+      } else if (char === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (char === '"') {
+      inString = true;
+      continue;
+    }
+
+    if (char === opener) depth++;
+    if (char === closer) {
+      depth--;
+      if (depth === 0) return html.slice(start, index + 1);
+    }
+  }
+
+  return null;
+}
+
+function htmlDescriptionToText(htmlText: string): string {
+  return decodeHtmlEntities(
+    htmlText
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/p>/gi, '\n\n')
+      .replace(/<[^>]+>/g, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim(),
+  );
+}
+
+function extractDescription(html: string): string | null {
+  const htmlDescriptionJson = extractJsonValue(html, 'htmlDescription');
+  if (htmlDescriptionJson) {
+    try {
+      const parsed = JSON.parse(htmlDescriptionJson) as { htmlText?: string };
+      if (parsed.htmlText?.trim()) {
+        return htmlDescriptionToText(parsed.htmlText);
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  const ldMatch = html.match(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/);
+  if (ldMatch?.[1]) {
+    try {
+      const ld = JSON.parse(ldMatch[1]) as { description?: string };
+      if (ld.description?.trim()) return ld.description.trim();
+    } catch {
+      // fall through
+    }
+  }
+
+  const ogDescription = html.match(/<meta property="og:description" content="([^"]*)"/i)?.[1];
+  return ogDescription ? decodeHtmlEntities(ogDescription) : null;
+}
+
+function mapAmenityGroups(groups: AmenityItemsGroup[]): ListingAmenity[] {
+  const amenities: ListingAmenity[] = [];
+
+  for (const group of groups) {
+    for (const amenity of group.amenities ?? []) {
+      const title = amenity.title?.trim();
+      if (!title) continue;
+      amenities.push({
+        title,
+        available: amenity.available ?? true,
+        group: group.title?.trim() || null,
+      });
+    }
+  }
+
+  return amenities;
+}
+
+function extractAmenities(html: string): ListingAmenity[] {
+  for (const key of ['seeAllAmenitiesGroups', 'previewAmenitiesGroups'] as const) {
+    const json = extractJsonValue(html, key);
+    if (!json) continue;
+
+    try {
+      const groups = JSON.parse(json) as AmenityItemsGroup[];
+      const amenities = mapAmenityGroups(groups);
+      if (amenities.length > 0) return amenities;
+    } catch {
+      // try next key
+    }
+  }
+
+  return [];
+}
+
+function extractMeta(html: string, roomId: string): ListingMeta {
+  const title = html.match(/<meta property="og:title" content="([^"]*)"/i)?.[1] ?? null;
+  const featuredImageUrl =
+    html.match(/<meta property="og:image" content="([^"]*)"/i)?.[1] ?? null;
+  const description = extractDescription(html);
+  const amenities = extractAmenities(html);
+
+  return {
+    roomId,
+    listingUrl: listingUrl(roomId),
+    featuredImageUrl: featuredImageUrl ? decodeHtmlEntities(featuredImageUrl) : null,
+    title: title ? decodeHtmlEntities(title) : null,
+    description,
+    amenities,
+  };
 }
 
 async function readCachedKey(): Promise<string | null> {
@@ -225,6 +349,10 @@ export async function fetchListingReviews(roomId: string): Promise<ApiScrapeResu
   const html = await fetchListingHtml(roomId);
   const meta = extractMeta(html, roomId);
   if (meta.title) console.log(`🏷️ Listing: ${meta.title}`);
+  if (meta.description) console.log(`📝 Description: ${meta.description.length} characters`);
+  if (meta.amenities.length > 0) {
+    console.log(`🛋️ Amenities: ${meta.amenities.length} (${meta.amenities.filter((a) => a.available).length} available)`);
+  }
 
   if (!(await readCachedKey())) {
     const key = extractApiKey(html);
