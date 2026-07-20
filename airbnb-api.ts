@@ -20,6 +20,8 @@ interface ApiReview {
   comments?: string;
   createdAt?: string;
   rating?: number;
+  /** Host's public reply to the guest review, or null/absent when unanswered. */
+  response?: string | null;
   reviewer?: { firstName?: string };
 }
 
@@ -144,6 +146,11 @@ function htmlDescriptionToText(htmlText: string): string {
       .replace(/\n{3,}/g, '\n\n')
       .trim(),
   );
+}
+
+/** Normalize Airbnb review/response HTML into plain text. */
+function reviewHtmlToText(value: string): string {
+  return htmlDescriptionToText(value);
 }
 
 function extractDescription(html: string): string | null {
@@ -325,11 +332,13 @@ async function fetchReviewPage(
 }
 
 function mapReview(raw: ApiReview): Review {
+  const hostResponseRaw = raw.response?.trim() || null;
   return {
     authorName: raw.reviewer?.firstName?.trim() ?? '',
     date: raw.createdAt ?? '',
-    text: raw.comments?.trim() ?? '',
+    text: reviewHtmlToText(raw.comments ?? ''),
     rating: typeof raw.rating === 'number' ? raw.rating : 0,
+    hostResponse: hostResponseRaw ? reviewHtmlToText(hostResponseRaw) || null : null,
   };
 }
 

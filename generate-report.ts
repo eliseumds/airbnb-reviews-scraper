@@ -3,6 +3,8 @@ export interface Review {
   date: string;
   text: string;
   rating: number;
+  /** Host's public reply to the review, or null when they did not respond. */
+  hostResponse?: string | null;
 }
 
 export interface ListingAmenity {
@@ -80,7 +82,7 @@ function findMatchingReviewIndices(quoteText: string, reviews: Review[]): number
   const quoteWords = quoteNorm.split(' ').filter((word) => word.length > 2);
 
   const scored = reviews.map((review, index) => {
-    const textNorm = normalize(review.text);
+    const textNorm = normalize([review.text, review.hostResponse ?? ''].filter(Boolean).join(' '));
     if (quoteNorm && textNorm.includes(quoteNorm)) {
       return { index, score: 100 };
     }
@@ -249,6 +251,13 @@ function renderTopicCard(topic: TopicAnalysis, reviews: Review[]): string {
 }
 
 function renderReviewCard(review: Review, index: number): string {
+  const hostResponse = review.hostResponse?.trim()
+    ? `<blockquote class="host-response">
+        <p class="host-response-label">Host response</p>
+        <p class="host-response-text">${escapeHtml(review.hostResponse)}</p>
+      </blockquote>`
+    : '';
+
   return `
     <article class="review-card" id="review-${index}">
       <header class="review-header">
@@ -259,6 +268,7 @@ function renderReviewCard(review: Review, index: number): string {
         <span class="review-rating" title="${review.rating} out of 5">${renderStars(review.rating)}</span>
       </header>
       <p class="review-text">${escapeHtml(review.text)}</p>
+      ${hostResponse}
     </article>`;
 }
 
@@ -802,6 +812,30 @@ export function buildReportHtml(
     .review-text {
       margin: 0;
       color: #2d2d2d;
+    }
+
+    .host-response {
+      margin: 0.85rem 0 0;
+      padding: 0.75rem 0.9rem;
+      border-left: 3px solid var(--accent);
+      background: #faf7f7;
+      border-radius: 0 0.4rem 0.4rem 0;
+    }
+
+    .host-response-label {
+      margin: 0 0 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .host-response-text {
+      margin: 0;
+      color: #2d2d2d;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
     }
 
     .footer {

@@ -36,7 +36,7 @@ const QUOTE_SCHEMA = {
   properties: {
     text: {
       type: 'string',
-      description: 'Verbatim excerpt from the review',
+      description: 'Verbatim excerpt from the guest review or hostResponse',
     },
     reviewIndex: {
       type: 'integer',
@@ -505,6 +505,7 @@ async function analyzeReviews(
     date: review.date,
     rating: review.rating,
     text: review.text,
+    hostResponse: review.hostResponse ?? null,
   }));
 
   const content = await callLlm(
@@ -521,11 +522,15 @@ Rules:
 - Alert prominently when important essentials are missing, insufficient, worn, dirty, or unreliable. High-priority items include: bed linens, pillows, towels (bath and hand), toilet paper, soap/shampoo, heating/AC, hot water, WiFi, kitchen basics (cookware, dishes), iron, hangers, and trash bags. Flag if guests report any of these missing or if the listing omits an essential you'd normally expect for this type of stay. Put confirmed issues in worstAspects (moderate or significant) and call them out in overallSummary.
 - Beach equipment is not important.
 - Extra points to apartments in high floors.
+- Host replies (hostResponse on each review) are a signal of how much the host cares. Factor them into the Host topic, overallSummary, and worstAspects when relevant:
+  - Thoughtful, specific replies that address the guest's points are a positive signal.
+  - Missing replies on critical or negative reviews are a mild negative signal.
+  - Templated, generic, or copy-paste replies (e.g. the same "Thanks for staying!" across many reviews, or replies that ignore complaints) are a clear negative — treat them as evidence the host is going through the motions rather than engaging. Call this out in the Host topic and, when widespread, in worstAspects.
 - score reflects guest satisfaction for that topic (5 = excellent, 1 = poor). Use null when sentiment is not_mentioned.
 - mentionCount must reflect how many reviews mention the topic.
 - Each quote must include reviewIndex matching the review's i field from the input.
-- quotes must be verbatim excerpts from the provided reviews, at most 3 per topic or worst aspect.
-- worstAspects must list every meaningful criticism, caveat, friction point, or recurring downside guests mention — even if buried in otherwise glowing 5-star reviews. Include implied negatives (e.g. strict rules, small quirks, missing amenities, noise caveats, barking dogs, check-in hassles). Use severity: minor for small nuisances, moderate for recurring annoyances, significant for issues that materially affect stays. Return an empty array only if no guest mentions any downside at all.
+- quotes must be verbatim excerpts from the provided reviews (guest text or hostResponse), at most 3 per topic or worst aspect.
+- worstAspects must list every meaningful criticism, caveat, friction point, or recurring downside guests mention — even if buried in otherwise glowing 5-star reviews. Include implied negatives (e.g. strict rules, small quirks, missing amenities, noise caveats, barking dogs, check-in hassles) and host-reply quality issues when they apply. Use severity: minor for small nuisances, moderate for recurring annoyances, significant for issues that materially affect stays. Return an empty array only if no guest mentions any downside at all.
 - Be concise and factual.`,
       },
       {
@@ -593,6 +598,7 @@ async function compareStoredListings(filterRoomIds: string[] = [], provider: Llm
 Rank the listings from best to worst for a discerning guest who cares about both strengths and hidden downsides.
 Use each listing's description and amenities alongside the review analysis to judge fit and whether guest experience matches what is advertised.
 Call out any listing where guests report missing essentials (towels, pillows, linens, toilet paper, soap, hot water, WiFi, kitchen basics, etc.) or where advertised amenities don't match reality.
+When analyses mention host reply quality, prefer hosts who respond thoughtfully over those with templated/generic replies or silent hosts on complaints.
 Compare shared topics across listings using the provided scores and mention counts.
 Highlight trade-offs (e.g. one listing is quieter but farther from the beach).
 roomId values in the output must exactly match the input roomId values.
